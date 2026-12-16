@@ -1,0 +1,794 @@
+<!-- DigitalNetCare@copyright -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1B365D">
+  <title>Generator Skrip Entri RKA PANGRIPTA - DigitalNetCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B365D'/%3E%3Cpath d='M36 12L18 35h13l-3 17 18-23H33l3-17z' fill='%232563EB' stroke='%23FFFFFF' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- ===== BLOK: DNC_SVG_SPRITE ===== -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="icon-bolt" viewBox="0 0 24 24">
+      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+    </symbol>
+    <symbol id="icon-dashboard" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+      <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+      <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+    </symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </symbol>
+    <symbol id="icon-audit" viewBox="0 0 24 24">
+      <path d="M9 11l3 3L22 4"/>
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+    </symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24">
+      <polyline points="16 18 22 12 16 6"/>
+      <polyline points="8 6 2 12 8 18"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="icon-logout" viewBox="0 0 24 24">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+      <polyline points="16 17 21 12 16 7"/>
+      <line x1="21" y1="12" x2="9" y2="12"/>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="icon-eye-off" viewBox="0 0 24 24">
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+      <line x1="1" y1="1" x2="23" y2="23"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="13" height="13" rx="2"/>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+      <polyline points="23 4 23 10 17 10"/>
+      <polyline points="1 20 1 14 7 14"/>
+      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </symbol>
+  </svg>
+
+  <!-- ===== BLOK: DNC_HALAMAN_LOGIN ===== -->
+  <div id="dnc-halaman-login" class="dnc-halaman-login">
+    <section class="dnc-login-brand">
+      <div class="dnc-brand-badge">
+        <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-bolt"></use></svg>
+        <span>Otomasi Entri RKA PANGRIPTA</span>
+      </div>
+      <div>
+        <h1>Generator Skrip Entri RKA PANGRIPTA</h1>
+        <p>Konversi file Excel RKA multi-sheet menjadi skrip bantu pengisian formulir PANGRIPTA siap pakai dengan verifikasi pagu dan audit anomali otomatis.</p>
+      </div>
+      <div class="dnc-daftar-keunggulan">
+        <div class="dnc-poin-keunggulan">
+          <div class="dnc-poin-ikon"><svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-upload"></use></svg></div>
+          <div>
+            <strong>Ekstraksi Excel Multi-Sheet Otomatis</strong>
+            <span>Deteksi header rekening dinamis, pisahkan uraian &amp; spesifikasi, serta pecah koefisien ke Volume 1–4.</span>
+          </div>
+        </div>
+        <div class="dnc-poin-keunggulan">
+          <div class="dnc-poin-ikon"><svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-audit"></use></svg></div>
+          <div>
+            <strong>Audit Anomali &amp; Kontrol Pagu</strong>
+            <span>Deteksi selisih koefisien terhadap pagu Belanja Daerah sebelum skrip dibuat agar entri bebas koreksi ulang.</span>
+          </div>
+        </div>
+        <div class="dnc-poin-keunggulan">
+          <div class="dnc-poin-ikon"><svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-code"></use></svg></div>
+          <div>
+            <strong>Generator panel_bantu_.js Siap Pakai</strong>
+            <span>Hasilkan skrip 1 kegiatan atau seluruh kegiatan sekaligus untuk Chrome Snippets dengan mode Human-in-the-Loop.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dnc-login-kanan">
+      <div class="dnc-kartu-login">
+        <div class="dnc-kartu-login-head">
+          <h2>Masuk ke Sistem</h2>
+          <p>Pilih peran akses Anda lalu masukkan kredensial terdaftar.</p>
+        </div>
+
+        <div class="dnc-tab-bar dnc-tab-bar-penuh" role="tablist" aria-label="Pilih Peran Login">
+          <button type="button" id="dnc-login-tab-admin" class="dnc-tab-btn aktif" data-role="Admin">Admin</button>
+          <button type="button" id="dnc-login-tab-operator" class="dnc-tab-btn" data-role="Operator">Operator</button>
+        </div>
+
+        <form id="dnc-form-login" autocomplete="on">
+          <div class="dnc-grup-form">
+            <label for="dnc-login-email" id="dnc-login-email-label">Email Admin</label>
+            <input type="email" id="dnc-login-email" class="dnc-input" placeholder="nama@instansi.go.id" required>
+          </div>
+          <div class="dnc-grup-form">
+            <label for="dnc-login-password">Password</label>
+            <div class="dnc-wadah-input-password">
+              <input type="password" id="dnc-login-password" class="dnc-input" placeholder="Masukkan password" required>
+              <button type="button" id="dnc-btn-toggle-pass" class="dnc-tombol-intip" aria-label="Tampilkan atau sembunyikan password">
+                <svg class="dnc-ikon"><use href="#icon-eye"></use></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="dnc-btn-masuk" class="dnc-tombol dnc-tombol-utama dnc-tombol-penuh">Masuk</button>
+        </form>
+
+        <div id="dnc-preview-login-slot"></div>
+      </div>
+
+      <footer class="dnc-footer">DigitalNetCare@copyright</footer>
+    </section>
+  </div>
+
+  <!-- ===== BLOK: DNC_APLIKASI_UTAMA ===== -->
+  <div id="dnc-app" class="dnc-aplikasi dnc-disembunyikan">
+
+    <header class="dnc-bilah-atas-hp">
+      <div class="dnc-hp-brand">Generator Skrip RKA</div>
+      <div class="dnc-hp-kanan">
+        <span id="dnc-hp-user-nama" class="dnc-hp-user">-</span>
+        <button type="button" id="dnc-hp-btn-keluar" class="dnc-hp-keluar">Keluar</button>
+      </div>
+    </header>
+
+    <aside class="dnc-sidebar">
+      <div class="dnc-sidebar-header">
+        <div class="dnc-sidebar-brand">
+          <div class="dnc-logo-kotak">
+            <svg class="dnc-ikon"><use href="#icon-bolt"></use></svg>
+          </div>
+          <div>
+            <div class="dnc-sidebar-title">Generator RKA</div>
+            <div class="dnc-sidebar-sub">Skrip Panel PANGRIPTA</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="dnc-sidebar-nav" aria-label="Menu Utama">
+        <button type="button" class="dnc-nav-item aktif" data-menu="DNC-M1">
+          <svg class="dnc-ikon"><use href="#icon-dashboard"></use></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="dnc-nav-item" data-menu="DNC-M2">
+          <svg class="dnc-ikon"><use href="#icon-upload"></use></svg>
+          <span>Proyek &amp; Impor Excel</span>
+        </button>
+        <button type="button" class="dnc-nav-item" data-menu="DNC-M3">
+          <svg class="dnc-ikon"><use href="#icon-audit"></use></svg>
+          <span>Audit &amp; Rincian Belanja</span>
+        </button>
+        <button type="button" class="dnc-nav-item" data-menu="DNC-M4">
+          <svg class="dnc-ikon"><use href="#icon-code"></use></svg>
+          <span>Generator Panel Bantu</span>
+        </button>
+        <button type="button" class="dnc-nav-item" data-menu="DNC-M5" data-admin-only="true">
+          <svg class="dnc-ikon"><use href="#icon-settings"></use></svg>
+          <span>Kamus Satuan &amp; Pengguna</span>
+        </button>
+      </nav>
+
+      <div class="dnc-sidebar-footer">
+        <div class="dnc-info-pengguna">
+          <div id="dnc-sidebar-avatar" class="dnc-avatar">A</div>
+          <div style="min-width:0;">
+            <div id="dnc-sidebar-nama" class="dnc-info-nama">-</div>
+            <div id="dnc-sidebar-role" class="dnc-info-role">-</div>
+          </div>
+        </div>
+        <button type="button" id="dnc-btn-keluar" class="dnc-tombol-keluar">
+          <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-logout"></use></svg>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="dnc-area-konten">
+      <div class="dnc-konten-inner">
+        <div id="dnc-preview-banner-slot"></div>
+
+        <!-- MENU DNC-M1: DASHBOARD -->
+        <section id="sec-DNC-M1" class="dnc-seksi-menu">
+          <div class="dnc-seksi-header">
+            <div>
+              <h1 class="dnc-judul-halaman">Dashboard Kesiapan RKA</h1>
+              <p class="dnc-subjudul-halaman">Pemantauan proyek RKA aktif, kesesuaian pagu, dan validasi rincian belanja sebelum generate skrip.</p>
+            </div>
+            <div class="dnc-aksi-grup">
+              <select id="dnc-m1-filter-proyek" class="dnc-select dnc-select-filter" aria-label="Filter Proyek Dashboard">
+                <option value="">Semua Proyek RKA</option>
+              </select>
+              <button type="button" id="dnc-m1-btn-refresh" class="dnc-tombol dnc-tombol-sekunder">
+                <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-refresh"></use></svg>
+                <span>Muat Ulang</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="dnc-grid-kpi">
+            <div class="dnc-kartu-kpi">
+              <div class="dnc-kpi-label"><span>Total Proyek RKA</span></div>
+              <div id="dnc-kpi-proyek" class="dnc-kpi-nilai">0</div>
+              <div class="dnc-kpi-ket">Workbook RKA tersimpan</div>
+            </div>
+            <div class="dnc-kartu-kpi">
+              <div class="dnc-kpi-label"><span>Total Kegiatan</span></div>
+              <div id="dnc-kpi-kegiatan" class="dnc-kpi-nilai">0</div>
+              <div class="dnc-kpi-ket">Aktifitas siap dientri</div>
+            </div>
+            <div class="dnc-kartu-kpi">
+              <div class="dnc-kpi-label"><span>Total Item Rincian</span></div>
+              <div id="dnc-kpi-item" class="dnc-kpi-nilai">0</div>
+              <div class="dnc-kpi-ket">Baris belanja aktif</div>
+            </div>
+            <div class="dnc-kartu-kpi dnc-kartu-kpi-peringatan">
+              <div class="dnc-kpi-label">
+                <span>Anomali Belum Selesai</span>
+                <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-alert"></use></svg>
+              </div>
+              <div id="dnc-kpi-anomali" class="dnc-kpi-nilai">0</div>
+              <div class="dnc-kpi-ket">Koefisien perlu verifikasi</div>
+            </div>
+            <div class="dnc-kartu-kpi">
+              <div class="dnc-kpi-label"><span>Total Pagu Anggaran</span></div>
+              <div id="dnc-kpi-anggaran" class="dnc-kpi-nilai dnc-nominal">Rp 0</div>
+              <div class="dnc-kpi-ket">Akumulasi seluruh rincian</div>
+            </div>
+          </div>
+
+          <div class="dnc-progres-box">
+            <div class="dnc-progres-info">
+              <span id="dnc-m1-prog-teks">Kesiapan Data Valid: 0 / 0 item</span>
+              <span id="dnc-m1-prog-persen" class="dnc-nominal">0%</span>
+            </div>
+            <div class="dnc-progres-track">
+              <div id="dnc-m1-prog-bar" class="dnc-progres-fill"></div>
+            </div>
+          </div>
+
+          <div class="dnc-grid-2">
+            <div class="dnc-kartu">
+              <div class="dnc-kartu-header">
+                <div>
+                  <h2 class="dnc-kartu-judul">Total Anggaran per Kegiatan</h2>
+                  <p class="dnc-kartu-sub">Perbandingan pagu Rupiah antar kegiatan/sheet</p>
+                </div>
+              </div>
+              <div class="dnc-wadah-grafik">
+                <canvas id="dnc-chart-anggaran"></canvas>
+              </div>
+            </div>
+            <div class="dnc-kartu">
+              <div class="dnc-kartu-header">
+                <div>
+                  <h2 class="dnc-kartu-judul">Proporsi Status Validasi</h2>
+                  <p class="dnc-kartu-sub">Perbandingan item berstatus OK dan Anomali</p>
+                </div>
+              </div>
+              <div class="dnc-wadah-grafik">
+                <canvas id="dnc-chart-validasi"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="dnc-kartu">
+            <div class="dnc-kartu-header">
+              <div>
+                <h2 class="dnc-kartu-judul">Peringatan Rincian Berstatus Anomali</h2>
+                <p class="dnc-kartu-sub">Baris dengan perkalian koefisien tidak sama dengan volume/pagu Excel.</p>
+              </div>
+            </div>
+            <div class="dnc-pembungkus-tabel">
+              <table class="dnc-tabel">
+                <thead>
+                  <tr>
+                    <th>Kegiatan</th>
+                    <th>Baris</th>
+                    <th>Kode Rekening</th>
+                    <th>Uraian</th>
+                    <th>Koefisien Asli</th>
+                    <th>Total (Rp)</th>
+                    <th>Catatan Anomali</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dnc-m1-tbody-anomali">
+                  <tr><td colspan="8" class="dnc-tabel-kosong">Belum ada data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MENU DNC-M2: PROYEK & IMPOR EXCEL RKA -->
+        <section id="sec-DNC-M2" class="dnc-seksi-menu dnc-disembunyikan">
+          <div class="dnc-seksi-header">
+            <div>
+              <h1 class="dnc-judul-halaman">Proyek &amp; Impor Excel RKA</h1>
+              <p class="dnc-subjudul-halaman">Unggah file Excel RKA multi-sheet untuk diekstrak otomatis menjadi data proyek siap audit dan siap generate.</p>
+            </div>
+          </div>
+
+          <div class="dnc-kartu">
+            <div class="dnc-kartu-header">
+              <div>
+                <h2 class="dnc-kartu-judul">Impor File Excel RKA (.xlsx)</h2>
+                <p class="dnc-kartu-sub">Proses ekstraksi berjalan langsung di browser tanpa perlu unggah mentah ke cloud storage.</p>
+              </div>
+            </div>
+
+            <div id="dnc-dropzone-excel" class="dnc-dropzone" role="button" tabindex="0">
+              <input type="file" id="dnc-input-file-excel" accept=".xlsx,.xls" class="dnc-disembunyikan">
+              <div class="dnc-dropzone-ikon">
+                <svg class="dnc-ikon"><use href="#icon-upload"></use></svg>
+              </div>
+              <div class="dnc-dropzone-judul">Klik untuk Pilih File Excel RKA atau Seret ke Sini</div>
+              <div id="dnc-dropzone-info" class="dnc-dropzone-sub">Mendukung format .xlsx multi-sheet dengan deteksi otomatis KODE REKENING, uraian, spesifikasi, dan koefisien.</div>
+            </div>
+
+            <div id="dnc-panel-pratinjau-impor" class="dnc-disembunyikan" style="margin-top:16px;">
+              <form id="dnc-form-simpan-impor">
+                <div class="dnc-subkartu" style="margin-bottom:14px;">
+                  <div class="dnc-grid-form-2">
+                    <div class="dnc-grup-form">
+                      <label for="dnc-imp-kode">Kode Proyek *</label>
+                      <input type="text" id="dnc-imp-kode" class="dnc-input" placeholder="RKA-2028-01" required>
+                    </div>
+                    <div class="dnc-grup-form">
+                      <label for="dnc-imp-tahun">Tahun Anggaran *</label>
+                      <input type="number" id="dnc-imp-tahun" class="dnc-input" min="2020" max="2040" required>
+                    </div>
+                    <div class="dnc-grup-form">
+                      <label for="dnc-imp-nama">Nama Proyek RKA *</label>
+                      <input type="text" id="dnc-imp-nama" class="dnc-input" placeholder="RKA DAIS Atraksi Wisata Budaya" required>
+                    </div>
+                    <div class="dnc-grup-form">
+                      <label for="dnc-imp-opd">Nama OPD *</label>
+                      <input type="text" id="dnc-imp-opd" class="dnc-input" placeholder="Dinas Pariwisata DIY" required>
+                    </div>
+                  </div>
+                  <div id="dnc-imp-ringkasan" class="dnc-kotak-status" style="margin-top:6px;"></div>
+                </div>
+
+                <div class="dnc-pembungkus-tabel" style="margin-bottom:14px;">
+                  <table class="dnc-tabel">
+                    <thead>
+                      <tr>
+                        <th>Pilih</th>
+                        <th>Sheet Excel</th>
+                        <th>Aktifitas / Keluaran</th>
+                        <th>Item</th>
+                        <th>Pagu Excel (Rp)</th>
+                        <th>Total Ekstrak (Rp)</th>
+                        <th>Selisih (Rp)</th>
+                        <th>Anomali</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dnc-m2-tbody-pratinjau"></tbody>
+                  </table>
+                </div>
+
+                <div class="dnc-aksi-grup" style="justify-content:flex-end;">
+                  <button type="button" id="dnc-btn-batal-impor" class="dnc-tombol dnc-tombol-sekunder">Batal Pratinjau</button>
+                  <button type="submit" id="dnc-btn-simpan-impor" class="dnc-tombol dnc-tombol-sukses">Simpan Proyek ke Database</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="dnc-kartu">
+            <div class="dnc-kartu-header">
+              <div>
+                <h2 class="dnc-kartu-judul">Daftar Proyek RKA Tersimpan</h2>
+                <p class="dnc-kartu-sub">Kelola metadata proyek, lanjutkan audit rincian, atau hapus proyek beserta turunannya.</p>
+              </div>
+            </div>
+
+            <div class="dnc-toolbar">
+              <div class="dnc-filter-grup">
+                <input type="text" id="dnc-m2-cari" class="dnc-input dnc-input-cari" placeholder="Cari kode, nama proyek, atau file...">
+                <select id="dnc-m2-filter-tahun" class="dnc-select dnc-select-filter">
+                  <option value="">Semua Tahun</option>
+                </select>
+                <select id="dnc-m2-filter-opd" class="dnc-select dnc-select-filter">
+                  <option value="">Semua OPD</option>
+                </select>
+              </div>
+              <div class="dnc-aksi-grup">
+                <button type="button" id="dnc-m2-btn-refresh" class="dnc-tombol dnc-tombol-sekunder">
+                  <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-refresh"></use></svg>
+                  <span>Muat Ulang</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="dnc-pembungkus-tabel">
+              <table class="dnc-tabel">
+                <thead>
+                  <tr>
+                    <th>Kode Proyek</th>
+                    <th>Nama Proyek &amp; File</th>
+                    <th>OPD</th>
+                    <th>Tahun</th>
+                    <th>Kegiatan / Item</th>
+                    <th>Anomali</th>
+                    <th>Total Anggaran</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dnc-m2-tbody-proyek">
+                  <tr><td colspan="8" class="dnc-tabel-kosong">Belum ada data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MENU DNC-M3: AUDIT & RINCIAN BELANJA -->
+        <section id="sec-DNC-M3" class="dnc-seksi-menu dnc-disembunyikan">
+          <div class="dnc-seksi-header">
+            <div>
+              <h1 class="dnc-judul-halaman">Audit &amp; Rincian Belanja</h1>
+              <p class="dnc-subjudul-halaman">Verifikasi koefisien, koreksi anomali, kelola rincian belanja, dan ekspor Excel kontrol.</p>
+            </div>
+            <div class="dnc-aksi-grup">
+              <button type="button" id="dnc-m3-btn-tambah" class="dnc-tombol dnc-tombol-utama">
+                <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-plus"></use></svg>
+                <span>Tambah Rincian</span>
+              </button>
+              <button type="button" id="dnc-m3-btn-ekspor" class="dnc-tombol dnc-tombol-sukses">
+                <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-download"></use></svg>
+                <span>Ekspor Excel Kontrol</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="dnc-kartu">
+            <div class="dnc-toolbar">
+              <div class="dnc-filter-grup">
+                <select id="dnc-m3-filter-proyek" class="dnc-select dnc-select-filter">
+                  <option value="">Pilih Proyek RKA</option>
+                </select>
+                <select id="dnc-m3-filter-kegiatan" class="dnc-select dnc-select-filter">
+                  <option value="">Semua Kegiatan</option>
+                </select>
+                <select id="dnc-m3-filter-status" class="dnc-select dnc-select-filter">
+                  <option value="">Semua Status</option>
+                  <option value="OK">OK</option>
+                  <option value="Anomali">Anomali</option>
+                </select>
+                <input type="text" id="dnc-m3-cari" class="dnc-input dnc-input-cari" placeholder="Cari rekening, uraian, atau spek...">
+              </div>
+              <div class="dnc-aksi-grup">
+                <button type="button" id="dnc-m3-btn-edit-kegiatan" class="dnc-tombol dnc-tombol-sekunder dnc-disembunyikan">Ubah Aktifitas</button>
+              </div>
+            </div>
+
+            <div id="dnc-m3-ringkasan" class="dnc-kotak-status" style="margin-bottom:14px;">
+              Pilih proyek RKA untuk melihat daftar rincian belanja dan status validasinya.
+            </div>
+
+            <div class="dnc-pembungkus-tabel">
+              <table class="dnc-tabel">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Kegiatan</th>
+                    <th>Kode Rekening</th>
+                    <th>Uraian &amp; Spesifikasi</th>
+                    <th>Vol &amp; Satuan (1–4)</th>
+                    <th>Harga Satuan</th>
+                    <th>Total Jumlah</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dnc-m3-tbody-rincian">
+                  <tr><td colspan="9" class="dnc-tabel-kosong">Belum ada data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MENU DNC-M4: GENERATOR SKRIP PANEL BANTU -->
+        <section id="sec-DNC-M4" class="dnc-seksi-menu dnc-disembunyikan">
+          <div class="dnc-seksi-header">
+            <div>
+              <h1 class="dnc-judul-halaman">Generator Skrip Panel Bantu</h1>
+              <p class="dnc-subjudul-halaman">Bangkitkan file <code>panel_bantu_.js</code> untuk Chrome Snippets (1 kegiatan maupun seluruh kegiatan sekaligus).</p>
+            </div>
+          </div>
+
+          <div class="dnc-grid-generator">
+            <div class="dnc-kartu">
+              <div class="dnc-kartu-header">
+                <div>
+                  <h2 class="dnc-kartu-judul">Konfigurasi Pembangkitan Skrip</h2>
+                  <p class="dnc-kartu-sub">Template standar PANGRIPTA Mantine v7 (Human-in-the-Loop, tanpa auto-simpan).</p>
+                </div>
+              </div>
+
+              <form id="dnc-form-generator">
+                <div class="dnc-grup-form">
+                  <label for="dnc-m4-proyek">Proyek RKA *</label>
+                  <select id="dnc-m4-proyek" class="dnc-select" required>
+                    <option value="">-- Pilih Proyek RKA --</option>
+                  </select>
+                </div>
+
+                <div class="dnc-grup-form">
+                  <label for="dnc-m4-mode">Cakupan Kegiatan *</label>
+                  <select id="dnc-m4-mode" class="dnc-select" required>
+                    <option value="Satu Kegiatan">Satu Kegiatan</option>
+                    <option value="Multi Kegiatan">Multi Kegiatan Pilihan</option>
+                    <option value="Seluruh Kegiatan">Seluruh Kegiatan (Dropdown Pindah Kegiatan)</option>
+                  </select>
+                </div>
+
+                <div class="dnc-grup-form">
+                  <label id="dnc-m4-kegiatan-label">Pilih Kegiatan</label>
+                  <div id="dnc-m4-kegiatan-wadah" class="dnc-checklist-kegiatan">
+                    <div class="dnc-teks-kecil">Pilih Proyek RKA terlebih dahulu.</div>
+                  </div>
+                </div>
+
+                <div class="dnc-grup-form">
+                  <label for="dnc-m4-nama-file">Nama File Keluaran *</label>
+                  <input type="text" id="dnc-m4-nama-file" class="dnc-input dnc-mono" value="panel_bantu_rka.js" required>
+                </div>
+
+                <div class="dnc-grup-form">
+                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+                    <input type="checkbox" id="dnc-m4-opsi-progres" checked style="width:16px;height:16px;accent-color:#2563EB;">
+                    <span>Aktifkan penyimpanan penanda progres selesai per browser di dalam skrip</span>
+                  </label>
+                </div>
+
+                <button type="submit" id="dnc-m4-btn-generate" class="dnc-tombol dnc-tombol-utama dnc-tombol-penuh">
+                  <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-bolt"></use></svg>
+                  <span>Generate Skrip Panel Bantu</span>
+                </button>
+              </form>
+            </div>
+
+            <div class="dnc-kartu" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="dnc-kartu-header" style="margin-bottom:0;">
+                <div>
+                  <h2 class="dnc-kartu-judul">Verifikasi &amp; Keluaran Skrip</h2>
+                  <p class="dnc-kartu-sub">Periksa ringkasan kontrol anggaran sebelum mengunduh atau menyalin skrip.</p>
+                </div>
+              </div>
+
+              <div id="dnc-m4-verifikasi" class="dnc-kotak-status">
+                Konfigurasi proyek dan kegiatan di sebelah kiri lalu klik <strong>Generate Skrip Panel Bantu</strong>.
+              </div>
+
+              <div id="dnc-m4-peringatan" class="dnc-kotak-status dnc-kotak-status-warn dnc-disembunyikan"></div>
+
+              <div class="dnc-aksi-grup">
+                <button type="button" id="dnc-m4-btn-unduh" class="dnc-tombol dnc-tombol-utama" disabled>
+                  <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-download"></use></svg>
+                  <span>Unduh File .js</span>
+                </button>
+                <button type="button" id="dnc-m4-btn-salin" class="dnc-tombol dnc-tombol-sukses" disabled>
+                  <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-copy"></use></svg>
+                  <span>Salin Kode ke Clipboard</span>
+                </button>
+              </div>
+
+              <pre id="dnc-m4-kode-preview" class="dnc-kode-preview">// Pratinjau kode panel_bantu_.js akan tampil di sini setelah Generate.</pre>
+
+              <div class="dnc-subkartu" style="font-size:12px;">
+                <strong style="color:var(--secondary);display:block;margin-bottom:4px;">Panduan Ringkas Pasang di Chrome Snippets:</strong>
+                1. Buka halaman <strong>Rincian Belanja</strong> PANGRIPTA di Chrome lalu tekan <strong>F12</strong>.<br>
+                2. Klik tab <strong>Sources</strong> &rarr; <strong>Snippets</strong> &rarr; <strong>+ New snippet</strong>.<br>
+                3. Tempel kode hasil salin (<strong>Ctrl + V</strong>), simpan (<strong>Ctrl + S</strong>), lalu jalankan (<strong>Ctrl + Enter</strong>).<br>
+                4. Tutup DevTools, buka <strong>+ Rincian</strong>, klik <strong>Isi Form Otomatis</strong>, cek Total Cocok, lalu klik <strong>Simpan</strong> manual.
+              </div>
+            </div>
+          </div>
+
+          <div class="dnc-kartu">
+            <div class="dnc-kartu-header">
+              <div>
+                <h2 class="dnc-kartu-judul">Riwayat Generate Skrip</h2>
+                <p class="dnc-kartu-sub">Catatan pembangkitan skrip per proyek beserta tombol generate ulang cepat.</p>
+              </div>
+              <button type="button" id="dnc-m4-btn-refresh" class="dnc-tombol dnc-tombol-sekunder dnc-tombol-kecil">Muat Ulang</button>
+            </div>
+            <div class="dnc-pembungkus-tabel">
+              <table class="dnc-tabel">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Nama File .js</th>
+                    <th>Cakupan</th>
+                    <th>Daftar Kegiatan</th>
+                    <th>Item</th>
+                    <th>Total Anggaran</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dnc-m4-tbody-riwayat">
+                  <tr><td colspan="7" class="dnc-tabel-kosong">Belum ada data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MENU DNC-M5: KAMUS SATUAN & PENGGUNA (ADMIN) -->
+        <section id="sec-DNC-M5" class="dnc-seksi-menu dnc-disembunyikan">
+          <div class="dnc-seksi-header">
+            <div>
+              <h1 class="dnc-judul-halaman">Kamus Satuan &amp; Pengguna</h1>
+              <p class="dnc-subjudul-halaman">Pengaturan pemetaan normalisasi satuan Excel ke dropdown PANGRIPTA serta manajemen akun pengguna.</p>
+            </div>
+          </div>
+
+          <div class="dnc-tab-bar" role="tablist">
+            <button type="button" id="dnc-m5-tab-satuan" class="dnc-tab-btn aktif" data-subtab="satuan">Kamus Satuan</button>
+            <button type="button" id="dnc-m5-tab-pengguna" class="dnc-tab-btn" data-subtab="pengguna">Manajemen Pengguna</button>
+          </div>
+
+          <div id="dnc-m5-panel-satuan" class="dnc-kartu">
+            <div class="dnc-toolbar">
+              <div class="dnc-filter-grup">
+                <input type="text" id="dnc-m5-cari-satuan" class="dnc-input dnc-input-cari" placeholder="Cari kode Excel, satuan baku, atau alias...">
+              </div>
+              <div class="dnc-aksi-grup">
+                <button type="button" id="dnc-m5-btn-tambah-satuan" class="dnc-tombol dnc-tombol-utama">
+                  <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-plus"></use></svg>
+                  <span>Tambah Satuan</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="dnc-pembungkus-tabel">
+              <table class="dnc-tabel">
+                <thead>
+                  <tr>
+                    <th>Kode Excel</th>
+                    <th>Satuan Baku</th>
+                    <th>Daftar Alias Pencarian PANGRIPTA</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dnc-m5-tbody-satuan">
+                  <tr><td colspan="4" class="dnc-tabel-kosong">Belum ada data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="dnc-m5-panel-pengguna" class="dnc-kartu dnc-disembunyikan">
+            <div class="dnc-toolbar">
+              <div class="dnc-filter-grup">
+                <input type="text" id="dnc-m5-cari-pengguna" class="dnc-input dnc-input-cari" placeholder="Cari email, nama lengkap, atau role...">
+              </div>
+              <div class="dnc-aksi-grup">
+                <button type="button" id="dnc-m5-btn-tambah-pengguna" class="dnc-tombol dnc-tombol-utama">
+                  <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-plus"></use></svg>
+                  <span>Tambah Pengguna</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="dnc-pembungkus-tabel">
+              <table class="dnc-tabel">
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Nama Lengkap</th>
+                    <th>Role</th>
+                    <th>Dibuat</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dnc-m5-tbody-pengguna">
+                  <tr><td colspan="5" class="dnc-tabel-kosong">Belum ada data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <footer class="dnc-footer">DigitalNetCare@copyright</footer>
+    </main>
+
+    <nav class="dnc-tabbar-hp" aria-label="Navigasi Bawah">
+      <button type="button" class="dnc-tabbar-item aktif" data-menu="DNC-M1">
+        <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-dashboard"></use></svg>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="dnc-tabbar-item" data-menu="DNC-M2">
+        <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-upload"></use></svg>
+        <span>Impor</span>
+      </button>
+      <button type="button" class="dnc-tabbar-item" data-menu="DNC-M3">
+        <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-audit"></use></svg>
+        <span>Audit</span>
+      </button>
+      <button type="button" class="dnc-tabbar-item" data-menu="DNC-M4">
+        <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-code"></use></svg>
+        <span>Generate</span>
+      </button>
+      <button type="button" class="dnc-tabbar-item" data-menu="DNC-M5" data-admin-only="true">
+        <svg class="dnc-ikon dnc-ikon-sm"><use href="#icon-settings"></use></svg>
+        <span>Pengaturan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===== BLOK: DNC_MODAL_DAN_TOAST ===== -->
+  <div id="dnc-modal-form" class="dnc-modal-overlay dnc-disembunyikan" role="dialog" aria-modal="true" aria-labelledby="dnc-modal-judul">
+    <div class="dnc-modal">
+      <div class="dnc-modal-header">
+        <h3 id="dnc-modal-judul">Formulir Data</h3>
+        <button type="button" id="dnc-modal-tutup" class="dnc-modal-tutup" aria-label="Tutup modal">&times;</button>
+      </div>
+      <form id="dnc-form-dinamis" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div id="dnc-modal-fields" class="dnc-modal-body"></div>
+        <div class="dnc-modal-footer">
+          <button type="button" id="dnc-modal-batal" class="dnc-tombol dnc-tombol-sekunder">Batal</button>
+          <button type="submit" id="dnc-modal-simpan" class="dnc-tombol dnc-tombol-sukses">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="dnc-modal-konfirmasi" class="dnc-modal-overlay dnc-disembunyikan" role="dialog" aria-modal="true" aria-labelledby="dnc-konf-judul">
+    <div class="dnc-modal dnc-modal-kecil">
+      <div class="dnc-modal-header">
+        <h3 id="dnc-konf-judul">Konfirmasi Hapus</h3>
+        <button type="button" id="dnc-konf-tutup" class="dnc-modal-tutup" aria-label="Tutup konfirmasi">&times;</button>
+      </div>
+      <div id="dnc-konf-pesan" class="dnc-modal-body"></div>
+      <div class="dnc-modal-footer">
+        <button type="button" id="dnc-konf-batal" class="dnc-tombol dnc-tombol-sekunder">Batal</button>
+        <button type="button" id="dnc-konf-ya" class="dnc-tombol dnc-tombol-bahaya">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dnc-toast-container" class="dnc-toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
