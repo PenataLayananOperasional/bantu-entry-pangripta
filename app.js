@@ -207,13 +207,13 @@ function tutupModalFormDnc() {
   _modalSubmitHandler = null;
 }
 
-function bukaModalFormDnc({ judul, tombolSimpan = 'Simpan', fields = [], nilaiAwal = {}, onSimpan }) {
+function bukaModalFormDnc({ judul, tombolSimpan = 'Simpan', infoBanner = '', fields = [], nilaiAwal = {}, onSimpan }) {
   const ov = document.getElementById('dnc-modal-form');
   const wadah = document.getElementById('dnc-modal-fields');
   document.getElementById('dnc-modal-judul').textContent = judul;
   document.getElementById('dnc-modal-simpan').textContent = tombolSimpan;
 
-  const html = fields.map(f => {
+  const html = (infoBanner ? `<div class="dnc-kotak-status dnc-kotak-status-warn" style="margin-bottom:14px;line-height:1.5;">${infoBanner}</div>` : '') + fields.map(f => {
     const val = nilaiAwal[f.name] !== undefined && nilaiAwal[f.name] !== null ? nilaiAwal[f.name] : (f.defaultValue ?? '');
     const req = f.required ? 'required' : '';
     const dis = f.disabled ? 'disabled' : '';
@@ -344,7 +344,7 @@ if (IS_PREVIEW) {
         uraian: 'Atraksi Kesenian / Seni Pertunjukan', spesifikasi: 'Kategori Sedang : Acara Tk Lokal',
         koefisien_asli: '1 paket', vol_1: 2, sat_1: 'paket', vol_2: 0, sat_2: '', vol_3: 0, sat_3: '', vol_4: 0, sat_4: '',
         harga_satuan: 12500000, total_jumlah: 25000000, status_validasi: 'Anomali',
-        catatan_anomali: "Koefisien '1 paket' != Volume 2 paket. Diisi Vol 1 = 2 agar pas pagu."
+        catatan_anomali: 'Di Excel tertulis koefisien "1 paket", tetapi jumlah volumenya 2 paket. Sistem sementara mengisi Volume 1 = 2 paket agar total anggaran tetap sama dengan Excel.'
       }
     ],
     kamus_satuan: [
@@ -663,12 +663,12 @@ async function renderDashboardM1() {
     { label: 'Uraian', render: r => `<strong>${esc(r.uraian)}</strong><span class="dnc-teks-kecil">${esc(r.spesifikasi || '-')}</span>` },
     { label: 'Koefisien Asli', render: r => `<span class="dnc-mono">${esc(r.koefisien_asli || '-')}</span>` },
     { label: 'Total (Rp)', render: r => `<span class="dnc-nominal">${formatRupiah(r.total_jumlah)}</span>` },
-    { label: 'Catatan Anomali', render: r => `<span class="dnc-badge dnc-badge-anomali">${esc(r.catatan_anomali || 'Perlu cek koefisien')}</span>` },
+    { label: 'Catatan Anomali', render: r => renderKotakAnomaliRamah(r) },
     {
       label: 'Aksi', aksi: true,
       render: r => `<div class="dnc-tombol-aksi-grup"><button type="button" class="dnc-tombol dnc-tombol-utama dnc-tombol-kecil" data-m1-koreksi="${esc(r.id)}">Koreksi</button></div>`
     }
-  ], 'Tidak ada baris anomali. Seluruh rincian siap digenerate.');
+  ], 'Tidak ada data bermasalah. Semua rincian sudah cocok dan siap dibuatkan skrip.');
 
   document.querySelectorAll('[data-m1-koreksi]').forEach(btn => {
     btn.onclick = () => {
@@ -750,7 +750,7 @@ function normalisasiSatuan(u, peta) {
 
 function pecahKoefisien(koefStr, volExcel, satExcel, petaSat) {
   const txt = String(koefStr || '').trim();
-  if (!txt) return { parts: [{ vol: volExcel, sat: normalisasiSatuan(satExcel, petaSat) }], cocok: true };
+  if (!txt) return { parts: [{ vol: volExcel, sat: normalisasiSatuan(satExcel, petaSat) }], cocok: true, valid: true, prod: Number(volExcel || 0) };
   const segmen = txt.split(/\s*[xX×\*]\s*/).filter(Boolean);
   const parts = [];
   let prod = 1;
@@ -766,7 +766,76 @@ function pecahKoefisien(koefStr, volExcel, satExcel, petaSat) {
     }
   });
   const cocok = valid && Math.abs(prod - Number(volExcel || 0)) < 0.0001;
-  return { parts: parts.slice(0, 4), cocok };
+  return { parts: parts.slice(0, 4), cocok, valid, prod };
+}
+
+function buatCatatanAnomaliRamah(koefStr, nVol, satStr, hasilKoef) {
+  const koefClean = String(koefStr || '').trim() || '(kosong)';
+  const satClean = String(satStr || '').trim();
+  const volLabel = satClean ? `${nVol} ${satClean}` : String(nVol);
+  if (!hasilKoef.valid) {
+    return `Tulisan koefisien "${koefClean}" di Excel tidak bisa dihitung otomatis, sedangkan kolom Volume berisi ${volLabel}. Sistem sementara mengisi Volume 1 = ${volLabel} agar total anggaran tetap sama dengan Excel.`;
+  }
+  const adaKali = /[xX×\*]/.test(koefClean);
+  const infoHasil = adaKali ? ` (hasil perkalian ${hasilKoef.prod})` : '';
+  return `Di Excel tertulis koefisien "${koefClean}"${infoHasil}, tetapi jumlah volumenya ${volLabel}. Sistem sementara mengisi Volume 1 = ${volLabel} agar total anggaran tetap sama dengan Excel.`;
+}
+
+function uraikanAnomaliRamah(r) {
+  const raw = String(r?.catatan_anomali || '').trim();
+  const totalTxt = Number(r?.total_jumlah || 0) > 0 ? ` (total ${formatRupiah(r.total_jumlah)})` : '';
+  const saranDefault = 'Klik tombol Koreksi untuk memastikan jumlahnya (atau pecah ke Volume 1–4), lalu ubah status menjadi OK.';
+
+  // Deteksi & terjemahkan otomatis catatan format teknis lama yang sudah tersimpan di Firestore
+  const mLama = raw.match(/^Koefisien\s+'([^']*)'\s*!=\s*Volume\s+([0-9.,]+)\s*([^.]*)\./i);
+  if (mLama) {
+    const koefTxt = (mLama[1] || r?.koefisien_asli || '-').trim();
+    const volTxt = mLama[2].trim();
+    const satTxt = (mLama[3] || r?.sat_1 || '').trim();
+    const volLabel = satTxt ? `${volTxt} ${satTxt}` : volTxt;
+    const detail = `Di Excel tertulis koefisien "${koefTxt}", tetapi kolom Volume berisi ${volLabel}${totalTxt}. Sistem sementara mengisi Volume 1 = ${volLabel} agar total anggaran tetap sama dengan Excel.`;
+    return {
+      judul: 'Tulisan Koefisien & Volume di Excel berbeda',
+      detail,
+      saran: saranDefault,
+      teksPenuh: `${detail} ${saranDefault}`
+    };
+  }
+
+  if (raw && (/^Di Excel tertulis koefisien/i.test(raw) || /^Tulisan koefisien/i.test(raw))) {
+    const judul = /^Tulisan koefisien/i.test(raw)
+      ? 'Format Koefisien di Excel perlu dicek'
+      : 'Tulisan Koefisien & Volume di Excel berbeda';
+    return {
+      judul,
+      detail: raw,
+      saran: saranDefault,
+      teksPenuh: `${raw} ${saranDefault}`
+    };
+  }
+
+  const detail = raw || `Jumlah koefisien pada baris ini perlu dicek ulang agar total anggarannya sesuai dengan Excel${totalTxt}.`;
+  return {
+    judul: 'Perlu dicek sebelum buat skrip',
+    detail,
+    saran: saranDefault,
+    teksPenuh: `${detail} ${saranDefault}`
+  };
+}
+
+function renderKotakAnomaliRamah(r, ringkas = false) {
+  const info = uraikanAnomaliRamah(r);
+  if (ringkas) {
+    return `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+      <span class="dnc-badge dnc-badge-anomali" title="${esc(info.teksPenuh)}">Perlu Dicek</span>
+      <span class="dnc-teks-kecil" style="white-space:normal;min-width:170px;max-width:250px;color:var(--warning-text);line-height:1.35;">${esc(info.judul)}. Klik Ubah untuk koreksi.</span>
+    </div>`;
+  }
+  return `<div style="background:var(--warning-bg);border:1px solid var(--warning-border);color:var(--warning-text);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;min-width:240px;max-width:380px;white-space:normal;text-align:left;">
+    <div style="font-weight:700;margin-bottom:3px;">⚠️ ${esc(info.judul)}</div>
+    <div>${esc(info.detail)}</div>
+    <div style="margin-top:4px;font-size:11px;font-weight:600;color:var(--secondary);">👉 ${esc(info.saran)}</div>
+  </div>`;
 }
 
 function parseWorkbookRka(wb, namaFile) {
@@ -891,7 +960,7 @@ function parseWorkbookRka(wb, namaFile) {
 
         if (!hasilKoef.cocok) {
           statusValidasi = 'Anomali';
-          catatanAnomali = `Koefisien '${String(koef || '').trim()}' != Volume ${nVol} ${String(sat || '')}. Sementara diisi Vol 1 = ${nVol} agar pas pagu.`;
+          catatanAnomali = buatCatatanAnomaliRamah(koef, nVol, sat, hasilKoef);
           entryParts = [{ vol: nVol, sat: normalisasiSatuan(sat, petaSat) || 'unit' }];
         }
 
@@ -1286,7 +1355,7 @@ function renderTabelRincianM3() {
     {
       label: 'Status',
       render: r => r.status_validasi === 'Anomali'
-        ? `<span class="dnc-badge dnc-badge-anomali" title="${esc(r.catatan_anomali)}">Anomali</span>`
+        ? renderKotakAnomaliRamah(r, true)
         : '<span class="dnc-badge dnc-badge-ok">OK</span>'
     },
     {
@@ -1333,9 +1402,23 @@ function bukaModalRincian(itemEdit = null) {
   }
   const defaultKegId = itemEdit ? itemEdit.kegiatan_id : (document.getElementById('dnc-m3-filter-kegiatan').value || kegList[0].id);
 
+  const isAnomaliEdit = itemEdit && itemEdit.status_validasi === 'Anomali';
+  const infoAnomali = isAnomaliEdit ? uraikanAnomaliRamah(itemEdit) : null;
+  const nilaiModal = itemEdit
+    ? { ...itemEdit, catatan_anomali: isAnomaliEdit ? infoAnomali.detail : (itemEdit.catatan_anomali || '') }
+    : { kegiatan_id: defaultKegId, vol_1: 1, sat_1: 'unit', vol_2: 0, vol_3: 0, vol_4: 0, status_validasi: 'OK' };
+  const bannerPanduan = isAnomaliEdit
+    ? `<strong>⚠️ Kenapa baris ini perlu dicek?</strong><br>${esc(infoAnomali.detail)}<br><br>` +
+      `<strong>Cara membereskannya (3 langkah mudah):</strong><br>` +
+      `1. Periksa kolom <strong>Volume 1–4</strong> &amp; <strong>Satuan</strong> di bawah (biarkan seperti sekarang jika memang sudah pas, atau pecah misalnya <em>1 paket × 2 kali</em>).<br>` +
+      `2. Pastikan perkalian volume × harga satuan menghasilkan <strong>${esc(formatRupiah(itemEdit.total_jumlah))}</strong>.<br>` +
+      `3. Ubah <strong>Status Validasi</strong> di bagian bawah menjadi <strong>OK</strong>, lalu klik <strong>Simpan</strong>.`
+    : '';
+
   bukaModalFormDnc({
     judul: itemEdit ? 'Ubah & Verifikasi Rincian Belanja' : 'Tambah Rincian Belanja',
-    nilaiAwal: itemEdit || { kegiatan_id: defaultKegId, vol_1: 1, sat_1: 'unit', vol_2: 0, vol_3: 0, vol_4: 0, status_validasi: 'OK' },
+    infoBanner: bannerPanduan,
+    nilaiAwal: nilaiModal,
     fields: [
       { name: 'kegiatan_id', label: 'Kegiatan / Sheet', type: 'select', required: true, options: kegList.map(k => ({ value: k.id, label: k.nama_sheet })) },
       { name: 'kode_rekening', label: 'Kode Rekening', required: true, placeholder: '5.1.02.01.01.0026' },
@@ -1351,8 +1434,17 @@ function bukaModalRincian(itemEdit = null) {
       { name: 'vol_4', label: 'Volume 4 (0 jika kosong)', type: 'number', step: 'any', min: 0 },
       { name: 'sat_4', label: 'Satuan 4' },
       { name: 'harga_satuan', label: 'Harga Satuan (Rp)', type: 'number', min: 1, required: true },
-      { name: 'status_validasi', label: 'Status Validasi', type: 'select', options: ['OK', 'Anomali'], required: true },
-      { name: 'catatan_anomali', label: 'Catatan Anomali (Opsional)' }
+      {
+        name: 'status_validasi',
+        label: 'Status Validasi',
+        type: 'select',
+        options: [
+          { value: 'OK', label: 'OK (Sudah Benar & Siap Entri)' },
+          { value: 'Anomali', label: 'Anomali (Masih Perlu Dicek)' }
+        ],
+        required: true
+      },
+      { name: 'catatan_anomali', label: 'Catatan Pemeriksaan (Otomatis hilang jika status OK)', type: 'textarea' }
     ],
     onSimpan: async d => {
       if (d.vol_1 <= 0 || d.harga_satuan <= 0) throw new Error('Volume 1 dan Harga Satuan harus lebih dari 0.');
@@ -1430,15 +1522,16 @@ async function eksporExcelKontrolM3() {
       Kode_Rekening: r.kode_rekening, Nama_Rekening: r.nama_rekening, Uraian: r.uraian, Spesifikasi: r.spesifikasi,
       Vol_1: r.vol_1, Sat_1: r.sat_1, Vol_2: r.vol_2 || '', Sat_2: r.sat_2 || '',
       Vol_3: r.vol_3 || '', Sat_3: r.sat_3 || '', Vol_4: r.vol_4 || '', Sat_4: r.sat_4 || '',
-      Harga_Satuan: r.harga_satuan, Total_Jumlah: r.total_jumlah, Status: r.status_validasi, Catatan: r.catatan_anomali || ''
+      Harga_Satuan: r.harga_satuan, Total_Jumlah: r.total_jumlah, Status: r.status_validasi,
+      Catatan: r.status_validasi === 'Anomali' ? uraikanAnomaliRamah(r).teksPenuh : (r.catatan_anomali || '')
     })));
 
     const anom = rncs.filter(r => r.status_validasi === 'Anomali');
     const wsAnom = XLSX.utils.json_to_sheet(anom.length ? anom.map((r, i) => ({
       No: i + 1, Sheet: petaKeg[r.kegiatan_id]?.nama_sheet || '', Baris: r.baris_excel || '',
       Kode_Rekening: r.kode_rekening, Uraian: r.uraian, Koefisien_Asli: r.koefisien_asli,
-      Total_Jumlah: r.total_jumlah, Catatan_Anomali: r.catatan_anomali
-    })) : [{ Info: 'Tidak ada baris anomali.' }]);
+      Total_Jumlah: r.total_jumlah, Penjelasan_Anomali: uraikanAnomaliRamah(r).teksPenuh
+    })) : [{ Info: 'Tidak ada data bermasalah. Semua rincian sudah cocok.' }]);
 
     const wbOut = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wbOut, wsRekap, '1_REKAP_PROGRES');
@@ -2427,7 +2520,7 @@ async function prosesGenerateSkrip(e, overrideConfig = null) {
     const warnEl = document.getElementById('dnc-m4-peringatan');
     if (totalAnomali > 0) {
       warnEl.classList.remove('dnc-disembunyikan');
-      warnEl.innerHTML = `<strong>Perhatian:</strong> Masih terdapat <strong>${totalAnomali} item berstatus Anomali</strong> pada cakupan ini. Disarankan verifikasi dulu di menu Audit &amp; Rincian Belanja sebelum entri ke PANGRIPTA.`;
+      warnEl.innerHTML = `<strong>Perhatian:</strong> Masih ada <strong>${totalAnomali} item yang perlu dicek ulang (Anomali)</strong> karena tulisan koefisien dan volume di Excel berbeda. Sebaiknya periksa dulu di menu <strong>Dashboard</strong> atau <strong>Audit &amp; Rincian Belanja</strong> (klik <strong>Koreksi</strong> lalu ubah status ke <strong>OK</strong>) sebelum entri ke PANGRIPTA.`;
     } else {
       warnEl.classList.add('dnc-disembunyikan');
     }
