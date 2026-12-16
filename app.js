@@ -1,4 +1,4 @@
-// DigitalNetCare@copyright
+// Penata Layanan Operasional Bidang Pengembangan Destinasi Pariwisata
 
 // ===== BLOK: DNC_CONFIG =====
 const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY PRODUKSI agar terhubung murni ke Firebase tanpa data dummy
@@ -468,7 +468,6 @@ async function dbBatchDelete(namaKol, daftarId) {
 
 // ===== BLOK: DNC_AUTH =====
 let penggunaAktif = null;
-let roleTabLogin = 'Admin';
 
 function renderUiModePreview() {
   const loginSlot = document.getElementById('dnc-preview-login-slot');
@@ -523,43 +522,53 @@ async function prosesLogin(e) {
 
     if (IS_PREVIEW) {
       if (password !== '123456') throw new Error('Password uji coba salah (gunakan 123456).');
-      const profil = memoriPreview.pengguna.find(u => teks(u.email) === email && u.role === roleTabLogin);
-      if (!profil) throw new Error(`Akun ${roleTabLogin} "${email}" tidak ditemukan pada data preview.`);
+      const profil = memoriPreview.pengguna.find(u => teks(u.email) === email);
+      if (!profil) throw new Error(`Akun "${email}" tidak ditemukan pada data preview.`);
       terapkanSesiLogin(profil);
-      tampilkanToast(`Selamat datang, ${profil.nama_lengkap}.`, 'sukses');
+      tampilkanToast(`Selamat datang, ${profil.nama_lengkap} (${profil.role}).`, 'sukses');
       return;
     }
 
     await initFirebaseProduksi();
-    if (roleTabLogin === 'Admin') {
+    const hashPass = await hashTeks(password);
+    const daftarUser = await dbList(COLLECTIONS.pengguna, { where: [['email', '==', email]] });
+
+    // 1. Deteksi otomatis akun Operator (berbasis koleksi pengguna Firestore + hash SHA-256)
+    const kandidatOp = daftarUser.find(u => u.role === 'Operator');
+    if (kandidatOp && kandidatOp.password_hash) {
+      if (kandidatOp.password_hash === hashPass) {
+        terapkanSesiLogin(kandidatOp);
+        tampilkanToast(`Berhasil masuk sebagai ${kandidatOp.nama_lengkap} (Operator).`, 'sukses');
+        return;
+      }
+      throw new Error('Password untuk akun Operator tidak cocok.');
+    }
+
+    // 2. Deteksi otomatis akun Admin (atau akun terdaftar di Firebase Authentication)
+    try {
       const cred = await fbModAuth.signInWithEmailAndPassword(fbAuth, email, password);
       const snap = await fbModFs.getDoc(fbModFs.doc(fbDb, COLLECTIONS.pengguna, cred.user.uid));
       let profil;
       if (snap.exists()) {
         profil = { id: snap.id, ...snap.data() };
       } else {
+        const cocokEmail = daftarUser.find(u => teks(u.email) === email);
         profil = {
           id: cred.user.uid,
           dibuat: new Date().toISOString(),
           email: cred.user.email,
-          nama_lengkap: cred.user.displayName || 'Administrator',
-          role: 'Admin'
+          nama_lengkap: cocokEmail?.nama_lengkap || cred.user.displayName || 'Administrator',
+          role: cocokEmail?.role || 'Admin'
         };
         await fbModFs.setDoc(fbModFs.doc(fbDb, COLLECTIONS.pengguna, cred.user.uid), profil);
       }
-      if (profil.role !== 'Admin') {
-        await fbModAuth.signOut(fbAuth);
-        throw new Error('Akun ini tidak memiliki hak akses Admin.');
-      }
       terapkanSesiLogin(profil);
-      tampilkanToast(`Berhasil masuk sebagai ${profil.nama_lengkap}.`, 'sukses');
-    } else {
-      const hashPass = await hashTeks(password);
-      const daftar = await dbList(COLLECTIONS.pengguna, { where: [['email', '==', email]] });
-      const cocok = daftar.find(u => u.role === 'Operator' && u.password_hash === hashPass);
-      if (!cocok) throw new Error('Email atau password Operator tidak cocok.');
-      terapkanSesiLogin(cocok);
-      tampilkanToast(`Berhasil masuk sebagai ${cocok.nama_lengkap}.`, 'sukses');
+      tampilkanToast(`Berhasil masuk sebagai ${profil.nama_lengkap} (${profil.role}).`, 'sukses');
+    } catch (err) {
+      if (err && String(err.code || '').startsWith('auth/')) {
+        throw new Error('Email atau password tidak cocok. Periksa kembali kredensial Anda.');
+      }
+      throw err;
     }
   });
 }
@@ -1464,7 +1473,7 @@ function bangunTemplatePanelBantuJs({ judulPaket, storageKey, simpanProgres, daf
   const isMulti = daftarKegiatanData.length > 1;
 
   return [
-    '// DigitalNetCare@copyright',
+    '// Penata Layanan Operasional Bidang Pengembangan Destinasi Pariwisata',
     '(() => {',
     '  // =========================================================================',
     '  // PANEL BANTU SEMI-AUTO-FILL PANGRIPTA (MANTINE v7 - HUMAN-IN-THE-LOOP)',
@@ -1579,13 +1588,14 @@ function bangunTemplatePanelBantuJs({ judulPaket, storageKey, simpanProgres, daf
     '    return Array.from(document.querySelectorAll(".mantine-Select-dropdown [role=\'option\'], .mantine-Combobox-dropdown [role=\'option\']")).filter(isVisible);',
     '  }',
     '',
-    '  async function selectMantineOption(inputEl, keywords, exactPreferred = false, skipIfMatch = false, waitOptsMs = 1400) {',
+    '  async function selectMantineOption(inputEl, keywords, exactPreferred = false, skipIfMatch = false, waitOptsMs = 1400, fallbackFirst = false) {',
     '    if (!inputEl) return { ok: false, msg: "Input tidak ditemukan" };',
     '    if (inputEl.disabled || inputEl.getAttribute("data-disabled") === "true") return { ok: false, msg: "Masih terkunci (disabled)" };',
     '    const kwList = Array.isArray(keywords) ? keywords.filter(Boolean) : [keywords];',
     '    const primaryKw = String(kwList[0] || "").trim();',
     '    const curVal = (inputEl.value || "").trim().toLowerCase();',
-    '    if (skipIfMatch && curVal && curVal.includes(primaryKw.toLowerCase()) && getSelectHiddenValue(inputEl) !== "") {',
+    '    const hidVal = getSelectHiddenValue(inputEl);',
+    '    if (skipIfMatch && curVal && hidVal !== "" && (curVal.includes(primaryKw.toLowerCase()) || (fallbackFirst && (curVal === "-" || curVal.length > 0)))) {',
     '      return { ok: true, msg: inputEl.value.trim().slice(0, 34) + " (ok)" };',
     '    }',
     '    fireClick(inputEl);',
@@ -1598,30 +1608,56 @@ function bangunTemplatePanelBantuJs({ judulPaket, storageKey, simpanProgres, daf
     '    const findMatch = (opts, kw) => {',
     '      const k = String(kw).trim().toLowerCase();',
     '      if (!k) return null;',
-    '      if (exactPreferred) {',
+    '      if (exactPreferred || k === "-") {',
     '        const ex = opts.find((o) => (o.textContent || "").trim().toLowerCase() === k);',
     '        if (ex) return ex;',
-    '        const st = opts.find((o) => { const t = (o.textContent || "").trim().toLowerCase(); return t.startsWith(k + " ") || t.startsWith(k + "/") || t.startsWith(k + "("); });',
-    '        if (st) return st;',
+    '        if (k !== "-") {',
+    '          const st = opts.find((o) => { const t = (o.textContent || "").trim().toLowerCase(); return t.startsWith(k + " ") || t.startsWith(k + "/") || t.startsWith(k + "("); });',
+    '          if (st) return st;',
+    '        }',
     '      }',
     '      return opts.find((o) => (o.textContent || "").toLowerCase().includes(k)) || null;',
     '    };',
+    '    let initialOpts = getListboxOptions(inputEl);',
     '    for (const kw of kwList) {',
-    '      let opts = getListboxOptions(inputEl);',
-    '      let chosen = findMatch(opts, kw);',
-    '      if (!chosen && !inputEl.readOnly) {',
-    '        await typeText(inputEl, kw, false);',
-    '        for (let t = 0; t < 7; t++) {',
-    '          await sleep(200);',
-    '          opts = getListboxOptions(inputEl);',
-    '          chosen = findMatch(opts, kw);',
-    '          if (chosen) break;',
-    '        }',
+    '      const direct = findMatch(initialOpts, kw);',
+    '      if (direct) {',
+    '        fireClick(direct);',
+    '        await sleep(240);',
+    '        return { ok: true, msg: (direct.textContent || "").trim().slice(0, 38) };',
+    '      }',
+    '    }',
+    '    if (fallbackFirst && initialOpts.length > 0) {',
+    '      const dashOpt = initialOpts.find((o) => (o.textContent || "").trim() === "-");',
+    '      const topOpt = dashOpt || initialOpts[0];',
+    '      fireClick(topOpt);',
+    '      await sleep(260);',
+    '      return { ok: true, msg: (topOpt.textContent || "").trim().slice(0, 34) + " (otomatis)" };',
+    '    }',
+    '    for (const kw of kwList) {',
+    '      if (inputEl.readOnly) break;',
+    '      await typeText(inputEl, kw, false);',
+    '      let chosen = null;',
+    '      for (let t = 0; t < 7; t++) {',
+    '        await sleep(200);',
+    '        const opts = getListboxOptions(inputEl);',
+    '        chosen = findMatch(opts, kw);',
+    '        if (chosen) break;',
     '      }',
     '      if (chosen) {',
     '        fireClick(chosen);',
     '        await sleep(240);',
     '        return { ok: true, msg: (chosen.textContent || "").trim().slice(0, 38) };',
+    '      }',
+    '    }',
+    '    if (fallbackFirst) {',
+    '      if (!inputEl.readOnly) { await typeText(inputEl, "", false); await sleep(300); }',
+    '      const optsAll = getListboxOptions(inputEl);',
+    '      if (optsAll.length > 0) {',
+    '        const topOpt = optsAll.find((o) => (o.textContent || "").trim() === "-") || optsAll[0];',
+    '        fireClick(topOpt);',
+    '        await sleep(260);',
+    '        return { ok: true, msg: (topOpt.textContent || "").trim().slice(0, 34) + " (teratas)" };',
     '      }',
     '    }',
     '    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));',
@@ -1642,11 +1678,11 @@ function bangunTemplatePanelBantuJs({ judulPaket, storageKey, simpanProgres, daf
     '    statusBox.innerHTML = "<b style=\'color:#1d4ed8\'>Mengisi Item #" + item.id + "...</b>";',
     '    const logs = [];',
     '    const elAkt = root.querySelector("input[data-path=\'aktifitas\']");',
-    '    const resAkt = await selectMantineOption(elAkt, [keg.akt], false, true, 1600);',
+    '    const resAkt = await selectMantineOption(elAkt, [keg.akt], false, true, 1600, false);',
     '    logs.push((resAkt.ok ? "✅" : "🟡") + " Aktifitas: " + resAkt.msg);',
-    '    await sleep(350);',
-    '    const elSub = await waitUntilEnabled(() => root.querySelector("input[data-path=\'detail_aktifitas\']"), 4000);',
-    '    const resSub = await selectMantineOption(elSub, [keg.sub, keg.akt], false, true, 2200);',
+    '    await sleep(400);',
+    '    const elSub = await waitUntilEnabled(() => root.querySelector("input[data-path=\'detail_aktifitas\']"), 4500);',
+    '    const resSub = await selectMantineOption(elSub, [keg.sub, keg.akt, "-"], false, true, 2400, true);',
     '    logs.push((resSub.ok ? "✅" : "🟡") + " Sub Aktifitas: " + resSub.msg);',
     '    await sleep(300);',
     '    const elRek = await waitUntilEnabled(() => root.querySelector("input[data-path=\'rekening\']"), 4500);',
@@ -1681,6 +1717,104 @@ function bangunTemplatePanelBantuJs({ judulPaket, storageKey, simpanProgres, daf
     '    statusBox.innerHTML = "<div style=\'font-size:11px;line-height:1.45;max-height:130px;overflow-y:auto\'>" + logs.join("<br>") + "</div>" + badge;',
     '  }',
     '',
+    '  function normTxt(s) { return String(s || "").toLowerCase().replace(/\\s+/g, " ").trim(); }',
+    '  function parseRpNum(str) { const d = String(str || "").replace(/[^\\d]/g, ""); return d ? parseInt(d, 10) : 0; }',
+    '',
+    '  function cekKeseluruhanRekap() {',
+    '    const keg = KEGIATAN_LIST[curKegIdx];',
+    '    const statusBox = document.getElementById("dnc-g-status");',
+    '    const pageTxt = document.body.innerText || "";',
+    '    if (!pageTxt.includes("Detail Pengelompokan Belanja Aktivitas") && !pageTxt.includes("Rekapitulasi Aktivitas")) {',
+    '      statusBox.innerHTML = "<div style=\'padding:7px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;color:#92400e\'><b>Buka Menu Rekapitulasi Aktivitas dulu!</b><br>1. Klik tab <b>Rekapitulasi Aktivitas</b> di PANGRIPTA.<br>2. Buka semua dropdown (atau klik <b>Expand All</b>).<br>3. Klik lagi tombol <b>Cek Keseluruhan Input</b>.</div>";',
+    '      return;',
+    '    }',
+    '    const rows = Array.from(document.querySelectorAll("table tbody tr, tr")).filter((tr) => isVisible(tr));',
+    '    const targetAktNorm = normTxt(keg.akt);',
+    '    const targetSheetNorm = normTxt(keg.sheet);',
+    '    let inTargetAkt = false;',
+    '    let foundAktHeader = false;',
+    '    let aktTotalDom = null;',
+    '    const scopedDomItems = [];',
+    '    const allDomItems = [];',
+    '    const parseItemRow = (tr) => {',
+    '      const txt = (tr.innerText || "").trim();',
+    '      if (!/Vol\\s*:/i.test(txt) || !/Harga\\s*:/i.test(txt)) return null;',
+    '      const mHarga = txt.match(/Harga\\s*:\\s*Rp\\s*([\\d.]+)/i);',
+    '      const harga = mHarga ? parseRpNum(mHarga[1]) : 0;',
+    '      const tds = Array.from(tr.querySelectorAll("td"));',
+    '      let total = 0;',
+    '      for (let i = tds.length - 1; i >= 0; i--) {',
+    '        const tCell = (tds[i].innerText || "").trim();',
+    '        if (/^Rp\\s*[\\d.]+$/i.test(tCell)) { total = parseRpNum(tCell); break; }',
+    '      }',
+    '      if (!total) {',
+    '        const allRp = txt.match(/Rp\\s*[\\d.]+/gi) || [];',
+    '        if (allRp.length) total = parseRpNum(allRp[allRp.length - 1]);',
+    '      }',
+    '      const beforeVol = txt.split(/Vol\\s*:/i)[0] || txt;',
+    '      const firstLine = (beforeVol.split("\\n").map((x) => x.trim()).filter(Boolean)[0] || "").slice(0, 60);',
+    '      return { textLower: normTxt(beforeVol), fullLower: normTxt(txt), label: firstLine, harga, total, used: false };',
+    '    };',
+    '    for (const tr of rows) {',
+    '      const txt = (tr.innerText || "").trim();',
+    '      const low = normTxt(txt);',
+    '      const isAktRow = /PRIORITAS\\s*\\d/i.test(txt) || (low.includes(targetAktNorm) && !/Vol\\s*:/i.test(txt) && !/5\\.1\\.02/.test(txt));',
+    '      if (isAktRow) {',
+    '        if (low.includes(targetAktNorm) || (targetSheetNorm.length >= 6 && low.includes(targetSheetNorm))) {',
+    '          inTargetAkt = true;',
+    '          foundAktHeader = true;',
+    '          const mRp = txt.match(/Rp\\s*([\\d.]+)/i);',
+    '          if (mRp) aktTotalDom = parseRpNum(mRp[1]);',
+    '        } else {',
+    '          inTargetAkt = false;',
+    '        }',
+    '        continue;',
+    '      }',
+    '      const parsed = parseItemRow(tr);',
+    '      if (parsed) {',
+    '        allDomItems.push(parsed);',
+    '        if (inTargetAkt) scopedDomItems.push(parsed);',
+    '      }',
+    '    }',
+    '    const domItems = foundAktHeader ? scopedDomItems : allDomItems;',
+    '    if (!domItems.length) {',
+    '      statusBox.innerHTML = "<div style=\'padding:7px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;color:#92400e\'><b>Rincian belum terbaca di layar!</b><br>Syarat pengecekan: pastikan seluruh dropdown (Aktivitas → Sub Aktivitas <b>-</b> → Rekening) sudah <b>dibuka semua</b> (klik tombol <b>Expand All</b> di kanan atas tabel), lalu klik Cek Keseluruhan Input lagi.</div>";',
+    '      return;',
+    '    }',
+    '    const cocokList = [];',
+    '    const selisihList = [];',
+    '    const hilangList = [];',
+    '    keg.items.forEach((it) => {',
+    '      const urN = normTxt(it.ur);',
+    '      const spN = it.sp && it.sp !== "-" ? normTxt(it.sp).slice(0, 20) : "";',
+    '      let m = domItems.find((d) => !d.used && d.textLower.includes(urN) && (!spN || d.textLower.includes(spN)) && d.harga === it.hrg && d.total === it.tot);',
+    '      if (!m) m = domItems.find((d) => !d.used && d.textLower.includes(urN) && d.total === it.tot);',
+    '      if (m) { m.used = true; cocokList.push(it); return; }',
+    '      const mDiff = domItems.find((d) => !d.used && d.textLower.includes(urN) && (!spN || d.textLower.includes(spN))) || domItems.find((d) => !d.used && d.textLower.includes(urN));',
+    '      if (mDiff) {',
+    '        mDiff.used = true;',
+    '        selisihList.push("#" + it.id + " " + it.ur + " (Rekap: " + fmtRp(mDiff.total) + " vs Excel: " + fmtRp(it.tot) + ")");',
+    '      } else {',
+    '        hilangList.push("#" + it.id + " " + it.ur + " (" + fmtRp(it.tot) + ")");',
+    '      }',
+    '    });',
+    '    const ekstraList = domItems.filter((d) => !d.used).map((d) => d.label + " (" + fmtRp(d.total) + ")");',
+    '    const totExcel = keg.items.reduce((a, b) => a + b.tot, 0);',
+    '    const totDomSum = domItems.reduce((a, b) => a + b.total, 0);',
+    '    const totBanding = aktTotalDom !== null ? aktTotalDom : totDomSum;',
+    '    const allOk = selisihList.length === 0 && hilangList.length === 0 && ekstraList.length === 0 && totBanding === totExcel;',
+    '    let html = "<div style=\'padding:7px 8px;border-radius:6px;margin-bottom:6px;font-weight:700;background:" + (allOk ? "#dcfce7;border:1px solid #86efac;color:#166534" : "#fef3c7;border:1px solid #fcd34d;color:#92400e") + "\'>" +',
+    '      (allOk ? "✅ SEMUA INPUT 100% COCOK!" : "⚠️ DITEMUKAN PERBEDAAN / BELUM TERBUKA") +',
+    '      "<br><span style=\'font-weight:500;font-size:11px\'>Excel: " + fmtRp(totExcel) + " | Rekap: " + fmtRp(totBanding) + " (" + domItems.length + " baris terbaca)</span></div>" +',
+    '      "<div style=\'font-size:11px;line-height:1.45;max-height:150px;overflow-y:auto\'>" +',
+    '      "✅ Cocok: <b>" + cocokList.length + " / " + keg.items.length + "</b> item<br>" +',
+    '      (selisihList.length ? "⚠️ <b>Selisih Nominal (" + selisihList.length + "):</b><br>• " + selisihList.join("<br>• ") + "<br>" : "") +',
+    '      (hilangList.length ? "❌ <b>Belum Ada / Dropdown Tertutup (" + hilangList.length + "):</b><br>• " + hilangList.join("<br>• ") + "<br>" : "") +',
+    '      (ekstraList.length ? "🟣 <b>Ekstra / Dugaan Duplikat (" + ekstraList.length + "):</b><br>• " + ekstraList.join("<br>• ") : "") +',
+    '      "</div>";',
+    '    statusBox.innerHTML = html;',
+    '  }',
+    '',
     '  async function copyTxt(txt, btn) {',
     '    try { await navigator.clipboard.writeText(String(txt)); if (btn) { const o = btn.textContent; btn.textContent = "✓"; setTimeout(() => (btn.textContent = o), 800); } }',
     '    catch (e) { prompt("Salin teks:", String(txt)); }',
@@ -1697,8 +1831,9 @@ function bangunTemplatePanelBantuJs({ judulPaket, storageKey, simpanProgres, daf
     '    \'<div id="dnc-g-card" style="border:1px solid #e2e8f0;border-radius:8px;padding:9px;background:#f8fafc;display:flex;flex-direction:column;gap:5px;"></div>\' +',
     '    \'<button id="dnc-g-fill" style="width:100%;padding:10px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">⚡ Isi Form Otomatis</button>\' +',
     '    \'<div style="display:flex;gap:6px;"><button id="dnc-g-done" style="flex:1;padding:8px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">✅ Tandai Selesai & Lanjut</button><button id="dnc-g-undo" style="padding:8px 10px;background:#e2e8f0;border:none;border-radius:8px;font-weight:700;cursor:pointer;">↺</button></div>\' +',
+    '    \'<button id="dnc-g-cek-all" style="display:none;width:100%;padding:9px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">🔍 Cek Keseluruhan Input (Rekap Aktivitas)</button>\' +',
     '    \'<div id="dnc-g-status" style="padding:8px;border-radius:8px;background:#fff;border:1px dashed #cbd5e1;font-size:11px;color:#475569;">Buka + Rincian di PANGRIPTA lalu klik tombol biru di atas.</div>\' +',
-    '    \'<div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:4px;"><span>DigitalNetCare@copyright</span><button id="dnc-g-rst" style="background:none;border:none;color:#dc2626;cursor:pointer;text-decoration:underline;font-size:10px;">Reset Progres</button></div></div>\';',
+    '    \'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:9.5px;line-height:1.25;color:#64748b;border-top:1px solid #e2e8f0;padding-top:5px;"><span>Penata Layanan Operasional Bidang Pengembangan Destinasi Pariwisata</span><button id="dnc-g-rst" style="background:none;border:none;color:#dc2626;cursor:pointer;text-decoration:underline;font-size:10px;white-space:nowrap;">Reset Progres</button></div></div>\';',
     '  document.body.appendChild(panel);',
     '',
     '  function render() {',
@@ -1730,6 +1865,8 @@ function bangunTemplatePanelBantuJs({ judulPaket, storageKey, simpanProgres, daf
     '      "<div style=\'display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;padding-top:4px\'><span><b>Harga:</b> " + fmtRp(item.hrg) + "</span><b style=\'color:#0f766e\'>" + fmtRp(item.tot) + "</b></div>";',
     '    card.querySelectorAll(".dnc-cp").forEach((b) => { b.onclick = () => copyTxt(b.getAttribute("data-cp"), b); });',
     '    document.getElementById("dnc-g-fill").textContent = "⚡ Isi Form Otomatis (Item #" + item.id + ")";',
+    '    const btnCekAll = document.getElementById("dnc-g-cek-all");',
+    '    if (btnCekAll) btnCekAll.style.display = (items.length > 0 && doneCnt === items.length) ? "block" : "none";',
     '  }',
     '',
     (isMulti ? '  document.getElementById("dnc-g-keg").onchange = (e) => { curKegIdx = parseInt(e.target.value, 10); curItemIdx = 0; render(); };' : ''),
@@ -1737,6 +1874,7 @@ function bangunTemplatePanelBantuJs({ judulPaket, storageKey, simpanProgres, daf
     '  document.getElementById("dnc-g-prev").onclick = () => { const len = KEGIATAN_LIST[curKegIdx].items.length; curItemIdx = (curItemIdx - 1 + len) % len; render(); };',
     '  document.getElementById("dnc-g-next").onclick = () => { const len = KEGIATAN_LIST[curKegIdx].items.length; curItemIdx = (curItemIdx + 1) % len; render(); };',
     '  document.getElementById("dnc-g-fill").onclick = fillCurrentItem;',
+    '  document.getElementById("dnc-g-cek-all").onclick = cekKeseluruhanRekap;',
     '  document.getElementById("dnc-g-done").onclick = () => {',
     '    const items = KEGIATAN_LIST[curKegIdx].items;',
     '    doneMap[keyDone(curKegIdx, items[curItemIdx].id)] = true;',
@@ -2177,15 +2315,7 @@ async function bukaMenu(kodeMenu) {
 }
 
 function bindEventsDnc() {
-  // Login tabs & form
-  const setRoleTab = role => {
-    roleTabLogin = role;
-    document.getElementById('dnc-login-tab-admin').classList.toggle('aktif', role === 'Admin');
-    document.getElementById('dnc-login-tab-operator').classList.toggle('aktif', role === 'Operator');
-    document.getElementById('dnc-login-email-label').textContent = role === 'Admin' ? 'Email Admin' : 'Email Operator';
-  };
-  document.getElementById('dnc-login-tab-admin').onclick = () => setRoleTab('Admin');
-  document.getElementById('dnc-login-tab-operator').onclick = () => setRoleTab('Operator');
+  // Login form (deteksi peran Admin / Operator otomatis)
   document.getElementById('dnc-form-login').onsubmit = prosesLogin;
   document.getElementById('dnc-btn-toggle-pass').onclick = e => togglePassword('dnc-login-password', e.currentTarget);
 
