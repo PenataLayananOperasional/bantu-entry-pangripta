@@ -25,7 +25,7 @@ const COLLECTIONS = {
 // ===== BLOK: DNC_PWA =====
 (function initPwaDnc() {
   try {
-    const faviconUrl = new URL('./favicon.jpg?v=2', location.href).href;
+    const faviconUrl = new URL('./favicon.png?v=4', location.href).href;
     const scopeUrl = new URL('./', location.href).href;
     const manifestObj = {
       name: 'Generator Skrip Entri RKA PANGRIPTA',
@@ -39,13 +39,13 @@ const COLLECTIONS = {
         {
           src: faviconUrl,
           sizes: '192x192',
-          type: 'image/jpeg',
+          type: 'image/png',
           purpose: 'any'
         },
         {
           src: faviconUrl,
           sizes: '512x512',
-          type: 'image/jpeg',
+          type: 'image/png',
           purpose: 'any maskable'
         }
       ]
