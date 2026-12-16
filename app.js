@@ -5,12 +5,12 @@ const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY PRODUKSI agar terhub
 
 // PASTE FIREBASE CONFIG ANDA DI SINI
 const firebaseConfig = {
-  apiKey: "API_KEY_ANDA",
-  authDomain: "PROJECT_ID.firebaseapp.com",
-  projectId: "PROJECT_ID",
-  storageBucket: "PROJECT_ID.appspot.com",
-  messagingSenderId: "SENDER_ID",
-  appId: "APP_ID"
+  apiKey: "AIzaSyDVZmWO4DWa_A4fvIzYRD5M-ZI1WMG9Q18",
+  authDomain: "generator-rka-pangripta.firebaseapp.com",
+  projectId: "generator-rka-pangripta",
+  storageBucket: "generator-rka-pangripta.firebasestorage.app",
+  messagingSenderId: "1041060578130",
+  appId: "1:1041060578130:web:be1354a962b02636c3708b"
 };
 
 const COLLECTIONS = {
